@@ -1,0 +1,446 @@
+/* Claude generated code to add a game area with an enemy portal and home castle using css styling. 
+
+prompts used: I need help coding logic for the path that enemies will move towards 
+       and how to actually spawn the enemiesset enemy spawns on a timer and after x 
+       amount of time the enemies can upgrade to the tougher enemies. All the user 
+       would need to do is click the start game button and "waves" will continuously 
+       spawn.
+
+
+prompt 2: Can you make me a complete CSS that makes the page look like an actual tower 
+        defense game with the lives money and wave in the top corner, the map displayed 
+        in the middle, the start game button somewhere out of the way and a shop section 
+        where the player can buy the towers.
+
+prompt 3: can you make the enemies different colors and add building points to put down 
+        defenses. Also make different models for each defense hopefully matching the color 
+        scheme of the unit, (fire imp is red). And when clicking the buy button a preview 
+        of the defence follows the cursor until they click on either an insufficient space 
+        on the screen or an available space to where the defense is placed
+
+prompt 4: need some clean up, organization of the new elements that I added. Move the restart
+        button to an appropriate place and shrink down the text that involves how to play the
+        game and the save status, make them out of the way so the player can focus on the game.
+        finally make the game over text appear in the center of the screen while greying out the
+        background so it is very clear the game is over, keep the restart button available still
+        in this particular screen so the player can restart.
+*/
+/* ---------- Theme colors ---------- */
+:root {
+    --bg: #1a1626;
+    --panel: #2a2340;
+    --panel-border: #4b3f72;
+    --text: #f1ecff;
+    --gold: #ffd54a;
+    --life: #ff6b6b;
+    --accent: #8e6bff;
+    --grass: #3f6b3a;
+    --road: #b38b59;
+}
+
+/* ---------- Page ---------- */
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Trebuchet MS", Verdana, sans-serif;
+}
+
+/* ---------- Top bar: stats left, title middle, start button right ---------- */
+#topBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 20px;
+    background: var(--panel);
+    border-bottom: 3px solid var(--panel-border);
+}
+
+#topBar h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+    text-align: center;
+    flex: 1;
+}
+
+#stats {
+    display: flex;
+    gap: 10px;
+}
+
+#stats h2 {
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 1rem;
+    background: rgba(0, 0, 0, 0.35);
+    border: 2px solid var(--panel-border);
+    border-radius: 8px;
+    min-width: 100px;
+    text-align: center;
+}
+
+#lives { color: var(--life); }
+#money { color: var(--gold); }
+#wave  { color: var(--text); }
+
+/* ---------- Main layout: map in the middle, shop on the right ---------- */
+#layout {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px;
+    flex-wrap: wrap;
+}
+
+/* ---------- Game area (the map) ---------- */
+#gameArea {
+    position: relative;
+    width: 700px;
+    height: 500px;
+    border: 4px solid var(--panel-border);
+    border-radius: 12px;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.06), transparent 50%),
+        var(--grass);
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.6);
+}
+
+/* The road drawn from the path coordinates */
+#pathLine {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#pathLine polyline {
+    fill: none;
+    stroke: var(--road);
+    stroke-width: 36;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+#enemyPortal, #homeCastle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 30px;
+    border-radius: 50%;
+}
+
+#enemyPortal {
+    background: #5b1a8a;
+    box-shadow: 0 0 14px 4px #b44cff;
+}
+
+#homeCastle {
+    background: #2f6fd1;
+    box-shadow: 0 0 14px 4px #7fb2ff;
+}
+
+.enemy {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: crimson;
+    border: 2px solid #5a0010;
+}
+
+/* ---------- Shop ---------- */
+#shop {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 240px;
+    padding: 16px;
+    background: var(--panel);
+    border: 3px solid var(--panel-border);
+    border-radius: 12px;
+}
+
+#shop h3 {
+    margin: 0;
+    text-align: center;
+    color: var(--gold);
+}
+
+#shop h3#goldMine {
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 2px solid var(--panel-border);
+    color: var(--text);
+    font-size: 1rem;
+}
+
+/* ---------- Buttons ---------- */
+button {
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: var(--text);
+    background: var(--accent);
+    border: 2px solid #b9a2ff;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+}
+
+button:hover:not(:disabled) {
+    background: #a387ff;
+    transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+#startWaveButton {
+    background: #3aa55d;
+    border-color: #7be39d;
+    white-space: nowrap;
+}
+
+#startWaveButton:hover:not(:disabled) { background: #4cc272; }
+
+#startWaveButton:disabled,
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 1050px) {
+    #topBar { flex-wrap: wrap; justify-content: center; }
+    #shop { width: 700px; flex-direction: row; flex-wrap: wrap; }
+    #shop h3 { width: 100%; }
+}
+
+/* ---------- Build spots ---------- */
+.buildSpot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.buildSpot.taken {
+    border: 2px solid #2b2b2b;
+    background: rgba(0, 0, 0, 0.35);
+}
+
+.buildSpot svg,
+.preview svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* While placing a defence, free spots glow green */
+#gameArea.placing .buildSpot:not(.taken) {
+    border: 2px solid #7dff7d;
+    background: rgba(125, 255, 125, 0.25);
+    cursor: pointer;
+    animation: pulse 0.8s infinite alternate;
+}
+
+#gameArea.placing .buildSpot:not(.taken):hover {
+    background: rgba(125, 255, 125, 0.55);
+}
+
+@keyframes pulse {
+    from { box-shadow: 0 0 0 0 rgba(125, 255, 125, 0.6); }
+    to   { box-shadow: 0 0 10px 4px rgba(125, 255, 125, 0.6); }
+}
+
+/* The model that follows the cursor */
+.preview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 40px;
+    height: 40px;
+    opacity: 0.75;
+    pointer-events: none;   /* so clicks go through to whatever is under it */
+    z-index: 1000;
+}
+
+/* ---------- Attack beam ---------- */
+.shot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 3px;
+    transform-origin: 0 50%;
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* ---------- Range circles ---------- */
+.rangeCircle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 50%;
+    border: 2px solid;                 /* color is set in JavaScript */
+    background: rgba(255, 255, 255, 0.06);
+    pointer-events: none;              /* clicks pass through to the build spots */
+}
+
+/* ---------- Mine ---------- */
+.mine {
+    position: absolute;
+    top: 8px;
+    left: 490px;
+    width: 200px;
+    padding: 6px;
+    background: rgba(70, 45, 20, 0.9);
+    border: 3px solid #5a3a1a;
+    border-radius: 10px;
+}
+
+.mineLabel {
+    display: block;
+    margin-bottom: 4px;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: var(--gold);
+}
+
+.mineSlots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+}
+
+.mineSlot {
+    width: 32px;
+    height: 26px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px dashed rgba(255, 255, 255, 0.3);
+    border-radius: 6px;
+}
+
+.mineSlot svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* ---------- Top bar controls ---------- */
+#controls {
+    display: flex;
+    gap: 8px;
+}
+
+.restartButton {
+    background: #b23b3b;
+    border-color: #ff8a8a;
+    font-size: 0.8rem;
+    padding: 6px 10px;
+}
+
+.restartButton:hover:not(:disabled) {
+    background: #cc4a4a;
+}
+
+/* ---------- Small info text at the bottom ---------- */
+#info {
+    padding: 4px 20px 16px;
+    text-align: center;
+    font-size: 0.75rem;
+    color: #9d94b8;
+}
+
+#info p {
+    margin: 2px 0;
+}
+
+/* ---------- Game over screen ---------- */
+#gameOverMessage {
+    display: none;                    /* script.js sets this to "block" */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: grayscale(1) blur(2px);   /* greys out everything behind it */
+    z-index: 2000;
+}
+
+#gameOverBox {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 30px 50px;
+    text-align: center;
+    background: var(--panel);
+    border: 3px solid var(--panel-border);
+    border-radius: 14px;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+}
+
+#gameOverBox h2 {
+    margin: 0 0 12px;
+    font-size: 2.2rem;
+    color: var(--life);
+}
+
+#gameOverBox p {
+    margin: 0 0 20px;
+    font-size: 1.1rem;
+}
+
+#gameOverBox .restartButton {
+    font-size: 1rem;
+    padding: 10px 24px;
+}
+
+/* ---------- Victory title ---------- */
+#gameOverBox h2.win {
+    color: #4cd964;
+}
+
+/* ---------- Sidebar: shop with the income note underneath ---------- */
+#sidebar {
+    width: 240px;
+}
+
+#incomeInfo {
+    margin: 10px 4px 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    text-align: center;
+    color: #9d94b8;
+}
+
+@media (max-width: 1050px) {
+    #sidebar { width: 700px; }
+}
+

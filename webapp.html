@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Defend Wizard City!</title>
+        <link rel="stylesheet" href="style.css">
+        <meta charset="UTF-8">
+    </head>
+    <body>
+        <header id="topBar">
+            <section id="stats">
+                <h2 id="lives">Lives: 50</h2>
+                <h2 id="money">Money: 100</h2>
+                <h2 id="wave">Wave: 0</h2>
+            </section>
+
+            <h1>Defend Wizard City!</h1>
+
+            <section id="controls">
+                <button id="startWaveButton">Start Game</button>
+                <button class="restartButton">Restart</button>
+            </section>
+        </header>
+
+        <main id="layout">
+
+            <!-- Claude generated code to add a game area with an enemy portal and home
+            castle and interacting with CSS.
+
+            prompt used: I need help coding logic for the path that enemies will move towards
+            and how to actually spawn the enemies, set enemy spawns on a timer and after x
+            amount of time the enemies can upgrade to the tougher enemies. All the user
+            would need to do is click the start game button and "waves" will continuously
+            spawn. -->
+
+            <section id="gameArea">
+                <svg id="pathLine" viewBox="0 0 700 500">
+                    <polyline points="15,60 350,60 350,250 100,250 100,440 600,440" />
+                </svg>
+                <span id="enemyPortal">O</span>
+                <span id="homeCastle">X</span>
+            </section>
+            <!-- End of AI code -->
+
+            <section id="sidebar">
+                <section id="shop">
+                    <h3>Shop</h3>
+
+                    <button id="buyMinerButton">Buy Miner ($100)</button>
+                    <button id="buyFireImpButton">Buy Fire Imp ($50)</button>
+                    <button id="buyFrostLizardButton">Buy Frost Lizard ($200)</button>
+                    <button id="buyToxicToadButton">Buy Toxic Toad ($500)</button>
+                    <button id="buyStormDragonButton">Buy Storm Dragon ($1000)</button>
+                </section>
+
+                <p id="incomeInfo">Miners produce $1 each second. Every wave gives you $10. Enemies give you money based on their health.</p>
+            </section>
+
+        </main>
+
+        <section id="gameOverMessage">
+            <section id="gameOverBox">
+                <h2 id="gameOverTitle">Game Over!</h2>
+                <p>You survived <span id="finalWave"></span> waves.</p>
+                <button class="restartButton">Restart</button>
+            </section>
+        </section>
+
+        <footer id="info">
+            <p>Click Start Game to defend your castle from waves of enemies. Can you hold out for 30 waves?</p>
+            <p id="saveStatus">Progress is saved at the start of each wave and loaded when the page opens.</p>
+        </footer>
+
+        <script src="script.js"></script>
+    </body>
+</html>
